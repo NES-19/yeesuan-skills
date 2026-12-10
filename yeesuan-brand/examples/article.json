@@ -1,0 +1,26 @@
+{
+  "title": "示例：易算云团队获济南共青团专栏报道",
+  "column": "insight",
+  "author": "灵犀易算云",
+  "blocks": [
+    {"type": "lead", "title": "前言 · 示例", "text": "这里是导读段落。正文中用 **两个星号** 包住的文字会变成栏目色加粗。"},
+    {"type": "section", "no": "01", "title": "科技报国 青春担当", "en": "MISSION"},
+    {"type": "p", "text": "普通正文段落：15px、行高 1.8、字距 1px、两端对齐，段距 24px。"},
+    {"type": "fig", "src": "images/photo1.jpg", "name": "团队风采", "caption": "照片默认加 18px 圆角"},
+    {"type": "stats", "items": [
+      {"num": "5", "unit": "秒", "label": "注册账号"},
+      {"num": "15", "unit": "秒", "label": "接入超算资源"},
+      {"num": "45.84", "unit": "倍", "label": "AERMOD 128 进程加速"}
+    ]},
+    {"type": "section", "no": "02", "title": "用户服务", "en": "SERVICE"},
+    {"type": "steps", "items": [
+      {"title": "在线提交", "text": "网页端提交计算任务"},
+      {"title": "在线管理", "text": "随时查看任务状态"},
+      {"title": "在线下载", "text": "结果文件一键下载"}
+    ]},
+    {"type": "grid", "srcs": ["images/photo2.jpg", "images/photo3.jpg"], "name": "工作现场", "caption": "两张照片拼成一行"},
+    {"type": "fig", "src": "images/photo4.jpg", "name": "技术攻坚", "frame": true, "caption": "论文图或截图用 frame:true，框线做进图片"},
+    {"type": "callout", "text": "让计算更简单更高效"},
+    {"type": "cite", "text": "原文出处：示例来源（按实填写）"}
+  ]
+}
