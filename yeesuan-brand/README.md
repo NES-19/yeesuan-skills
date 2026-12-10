@@ -35,6 +35,8 @@ python make_covers.py --column case --title "轮胎屑正在|加速雪山消融"
 python build_article.py ../examples/article.json --out ../out/示例文章
 ```
 
+算力福利封面记得加 `--badge`，例如 `--column benefit --badge "2万"`。
+
 栏目取值：`release` 易算上新、`lesson` 算力课堂、`case` 案例实验室、`benefit` 算力福利、`insight` 易算观察、`event` 易算现场。
 
 ## 文末品牌区
@@ -92,6 +94,10 @@ python make_footer.py --out ../out/文末关注模块.jpg
 完整规范见 `SKILL.md`。
 
 ## 更新记录
+
+### 2026-12-10（二）
+
+- `make_covers.py` 新增 `--badge`：算力福利栏目主图形里的数字按本篇内容填写（如“2万”），不再固定显示“2048”，不填则留空。
 
 ### 2026-12-10
 
