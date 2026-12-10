@@ -4,8 +4,8 @@
 示例：
   python make_covers.py --column case --title "轮胎屑正在|加速雪山消融" \
       --sub "用户研究登上 Nature Climate Change" --square "易算|案例" --out out/轮胎屑
-  python make_covers.py --column event --tag "易算技术沙龙 · 北京站" \
-      --title "MATS 软件培训会|招募启动" --sub "11.29 · 北京科技大学" --square "易算|资讯" --out out/mats
+  python make_covers.py --column event --tag "易算技术沙龙｜北京站" \
+      --title "MATS 软件培训会|招募启动" --sub "11.29｜北京科技大学" --square "易算|资讯" --out out/mats
 
 输出：<out>-头条封面.png、<out>-转发方图.png、<out>-封面+转发图.png（均为 2 倍图）
 """
@@ -68,8 +68,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--column", required=True, choices=list(COLUMNS), help="栏目")
     ap.add_argument("--title", required=True, help="主标题，两行用 | 分隔，每行不超过 8 字")
-    ap.add_argument("--sub", default="", help="副标题（日期 · 地点 / 一句话补充）")
-    ap.add_argument("--tag", default="", help="覆盖标签行的栏目名，例如“易算技术沙龙 · 北京站”")
+    ap.add_argument("--sub", default="", help="副标题（日期｜地点 / 一句话补充）")
+    ap.add_argument("--tag", default="", help="覆盖标签行的栏目名，例如“易算技术沙龙｜北京站”")
     ap.add_argument("--en", default="", help="覆盖英文标签")
     ap.add_argument("--square", default="", help="转发方图文字，两行用 | 分隔，默认大字版，例如“易算|资讯”")
     ap.add_argument("--square-small", action="store_true", help="转发方图用小字版（适合较长的两行标题）")

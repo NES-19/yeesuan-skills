@@ -11,11 +11,18 @@
 JSON 结构见 examples/article.json；块类型：
   lead / p / section / stats / steps / bars / callout / box / quote / fig / grid / cite / tags
 正文里 **加粗** 会变成栏目色加粗。
+
+文末自动按顺序生成：口号块（slogan，默认开）→ 往期推荐（related，可选）→ 文末关注模块 → 声明小字（tail_note）。
+  "slogan": false                          不要口号块
+  "related": [{"cover": "images/x.jpg", "title": "正式标题", "sub": "一行说明", "name": "轮胎"}]
+  "tail_note": []                          不要声明小字（默认“*广告”“*部分素材及图片来源自网络，侵删”）
 """
 import argparse, html, json, pathlib, re, shutil, sys, zipfile
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from _common import COLUMNS
-import image_tools
+import image_tools, make_ending
+
+DEFAULT_NOTE = ["*广告", "*部分素材及图片来源自网络，侵删"]
 
 FONT = "-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif"
 NUMF = "Helvetica,Arial,sans-serif"
@@ -55,7 +62,7 @@ class Builder:
         else:
             image_tools.round_(str(self.base / b["src"]), str(dst))
         cap = (f'<p style="margin:8px 0 24px;text-align:center;font-size:12px;color:{GREY};letter-spacing:.5px">▲ {html.escape(b["caption"])}</p>'
-               if b.get("caption") else '<p style="margin:0 0 24px"></p>')
+               if b.get("caption") else f'<p style="margin:0 0 {b.get("gap", 24)}px"></p>')
         return (f'<section style="margin:0" data-img="{html.escape(label)}"><img src="{fn}" style="display:block;width:100%;height:auto;margin:0"></section>{cap}')
 
     def block(self, b):
@@ -117,10 +124,31 @@ class Builder:
                     f'<p style="margin:0;font-size:12px;line-height:1.7;color:{GREY};word-break:break-all">{html.escape(b["text"])}</p></section>')
         raise SystemExit(f"未知块类型：{t}")
 
+    def ending(self):
+        """文末品牌区：口号块 → 往期推荐。都做成图片，图片才能挂链接、保留点阵光环。"""
+        s, out = self.s, []
+        if s.get("slogan", True):
+            tmp = (self.out / ".slogan.jpg").resolve()
+            make_ending.slogan(str(tmp))
+            out.append(self.img({"src": str(tmp), "raw": True, "name": "口号", "gap": 36}, "fig"))
+            tmp.unlink()
+        rel = s.get("related") or []
+        if rel:
+            out.append(f'<section style="margin:8px 0 14px;padding:0 2px 10px;border-bottom:1px solid #E6EAF2;display:flex;align-items:flex-end;justify-content:space-between">'
+                       f'<p style="margin:0;font-size:15px;font-weight:700;color:{INK};letter-spacing:1px;border-left:3px solid #234CF8;padding-left:8px;line-height:1">往期推荐</p>'
+                       f'<p style="margin:0;font-size:10px;color:#9AA2B6;letter-spacing:2.5px;font-family:{NUMF}">MORE CASES</p></section>')
+            for i, r in enumerate(rel):
+                tmp = (self.out / f".rel{i}.jpg").resolve()
+                make_ending.related(str(tmp), str(self.base / r["cover"]), r["title"], r.get("sub", ""))
+                out.append(self.img({"src": str(tmp), "raw": True, "name": "往期推荐-" + r.get("name", r["title"][:8]), "gap": 12}, "fig"))
+                tmp.unlink()
+        return out
+
     def build(self):
         s = self.s
-        body = [f'<section style="text-align:center;margin:0 0 24px"><span style="display:inline-block;padding:4px 12px;border-radius:14px;background:{self.soft};color:{self.acc};font-size:12px;font-weight:700;letter-spacing:2px">{self.name} · {self.en.split()[0]}</span></section>']
+        body = [f'<section style="text-align:center;margin:0 0 24px"><span style="display:inline-block;padding:4px 12px;border-radius:14px;background:{self.soft};color:{self.acc};font-size:12px;font-weight:700;letter-spacing:2px">{self.name}｜{self.en.split()[0]}</span></section>']
         body += [self.block(b) for b in s["blocks"]]
+        body += self.ending()
         foot = ""
         if s.get("footer", True):
             fsrc = s.get("footer_image")
@@ -131,8 +159,12 @@ class Builder:
                 import subprocess
                 subprocess.run([sys.executable, str(pathlib.Path(__file__).parent / "make_footer.py"), "--out", str(fdst)], check=True)
             foot = '<section id="foot" style="margin:32px 0 16px"><img src="文末关注模块.jpg" style="display:block;width:100%;height:auto"></section>'
+        notes = s.get("tail_note", DEFAULT_NOTE)
+        if notes:
+            foot += ('<section style="margin:16px 0 24px">' + "".join(
+                f'<p style="margin:0;font-size:11px;line-height:1.8;color:#B4B9C8;letter-spacing:.5px">{html.escape(x)}</p>' for x in notes) + '</section>')
         wx = f'<section style="padding:8px 16px 0;font-family:{FONT}">' + "".join(body) + foot + '</section>'
-        return TEMPLATE.replace("{{TITLE}}", html.escape(s["title"])).replace("{{META}}", html.escape(s.get("author", "灵犀易算云") + " · " + self.name)).replace("{{WX}}", wx)
+        return TEMPLATE.replace("{{TITLE}}", html.escape(s["title"])).replace("{{META}}", html.escape(s.get("author", "灵犀易算云") + "｜" + self.name)).replace("{{WX}}", wx)
 
 
 TEMPLATE = r'''<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>公众号排版：{{TITLE}}</title>
@@ -152,7 +184,7 @@ function clean(){const c=document.getElementById('wx').cloneNode(true);
  return c;}
 document.getElementById('cp').onclick=async()=>{const c=clean();const st=document.getElementById('st');const okMsg='已复制，去公众号后台粘贴，再按橙色提示上传图片';
  try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([c.innerHTML],{type:'text/html'}),'text/plain':new Blob([c.innerText],{type:'text/plain'})})]);st.textContent=okMsg;}
- catch(e){const h=document.createElement('div');h.style.position='fixed';h.style.left='-9999px';h.appendChild(c);document.body.appendChild(h);const r=document.createRange();r.selectNodeContents(c);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch(_){}
+ catch(e){const h=document.createElement('div');h.style.position='fixed';h.style.left='-9999px';h.style.background='#ffffff';h.style.color='#1B2233';c.style.background='#ffffff';h.appendChild(c);document.body.appendChild(h);const r=document.createRange();r.selectNodeContents(c);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch(_){}
   st.textContent=ok?okMsg:'复制被浏览器拦截，请换用 Chrome 打开本页再试';setTimeout(()=>h.remove(),500);}};
 </script></body></html>'''
 

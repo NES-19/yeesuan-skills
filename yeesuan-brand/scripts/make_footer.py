@@ -2,7 +2,7 @@
 """生成文末关注横幅：易算蓝底 + 灵犀点阵与光环底纹，二维码在右侧。
 
   python make_footer.py --out out/文末关注模块.jpg
-  python make_footer.py --slogan "一站式计算服务平台" --line "5 秒注册 · 15 秒接入超算资源 · 让计算更简单更高效" --out x.jpg
+  python make_footer.py --slogan "一站式计算服务平台" --line "5 秒注册｜15 秒接入超算资源｜让计算更简单更高效" --out x.jpg
 """
 import argparse, pathlib, tempfile, os
 from _common import SANS, INTER, LOGO_WHITE, QR, page, render, crop_white
@@ -30,7 +30,7 @@ def html(slogan, line, url, qr):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--slogan", default="一站式计算服务平台")
-    ap.add_argument("--line", default="5 秒注册 · 15 秒接入超算资源 · 让计算更简单更高效")
+    ap.add_argument("--line", default="5 秒注册｜15 秒接入超算资源｜让计算更简单更高效")
     ap.add_argument("--url", default="www.yeesuan.com")
     ap.add_argument("--qr", default="", help="二维码图片路径（默认 assets/qr-official.png）")
     ap.add_argument("--out", default="文末关注模块.jpg")
